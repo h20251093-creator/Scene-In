@@ -1449,6 +1449,65 @@
       color: var(--accent);
     }
 
+    /* FruitsFamily-style Variable Height Masonry Grid */
+    .masonry-grid {
+      position: relative;
+      width: 100%;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
+    .masonry-grid .sl-card {
+      margin: 0;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, left 0.18s ease, top 0.18s ease;
+    }
+    .masonry-grid .sl-card-media {
+      height: auto;
+      aspect-ratio: var(--card-ratio, 4 / 3);
+    }
+    @media (max-width: 639px) {
+      .masonry-grid {
+        padding: 0 14px;
+      }
+      .masonry-grid .sl-card {
+        border-radius: 16px;
+      }
+      .masonry-grid .sl-card-body {
+        padding: 13px 13px 14px;
+      }
+      .masonry-grid .sl-card-title {
+        font-size: 16px;
+        margin-bottom: 5px;
+      }
+      .masonry-grid .sl-card-quote {
+        font-size: 12px;
+        line-height: 1.45;
+        margin-bottom: 10px;
+      }
+      .masonry-grid .sl-card-tags {
+        gap: 4px;
+        margin-bottom: 12px;
+      }
+      .masonry-grid .sl-tag-pill {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+      .masonry-grid .sl-card-actions {
+        gap: 6px;
+      }
+      .masonry-grid .sl-card-btn-group {
+        gap: 5px;
+      }
+      .masonry-grid .sl-btn-detail,
+      .masonry-grid .sl-btn-ott {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+      .masonry-grid .sl-bookmark-btn {
+        font-size: 17px;
+        padding: 4px;
+      }
+    }
+
     /* Tab Panels */
     .tab-panel {
       display: none;
@@ -3047,7 +3106,7 @@
         </div>
 
         <!-- Anonymous Scene Database Grid (실제 드라마 스틸컷 · 정확한 명대사/배우/촬영지 매칭) -->
-        <div class="cards-responsive-grid" id="explore-cards-list">
+        <div class="masonry-grid" id="explore-cards-list">
           <!-- Explore Card 1 — 도깨비: 밤하늘 메밀밭 (goblin-night.png) -->
           <div class="card explore-item" data-emotion="여운 깊은" data-ott="TVING" data-type="drama"
             data-work="쓸쓸하고 찬란하神 – 도깨비" data-person="김신 공유 지은탁 김고은"
@@ -3628,7 +3687,7 @@
             </div>
             <span style="font-size:11px; color:var(--text-secondary);">출처: 한국문화정보원 미디어콘텐츠 영상 촬영지 데이터</span>
           </div>
-          <div class="cards-responsive-grid" id="kocca-explore-grid" style="padding:0;"></div>
+          <div class="masonry-grid" id="kocca-explore-grid" style="padding:0;"></div>
           <div id="kocca-load-more-wrap" style="display:none; text-align:center; margin-top:16px;">
             <button class="btn btn-secondary" id="kocca-load-more-btn" onclick="loadMoreKoccaExplore()" style="min-width:220px;">
               더 보기
@@ -5054,6 +5113,9 @@
         target.classList.add('active');
       }
       if (element) element.classList.add('active');
+      if (tabId === 'explore' && typeof relayoutAllExploreMasonry === 'function') {
+        requestAnimationFrame(relayoutAllExploreMasonry);
+      }
       if (tabId === 'map') {
         if (typeof kakaoMapInstance !== 'undefined' && kakaoMapInstance) {
           setTimeout(() => {
@@ -6032,6 +6094,7 @@
       });
 
       const csvMatchesCount = updateKoccaExploreResults();
+      relayoutAllExploreMasonry();
 
       const countBadge = document.getElementById('explore-cards-count');
       if (countBadge) {
@@ -6157,10 +6220,11 @@
       const nextBatch = koccaFilteredMatches.slice(koccaRenderedCount, koccaRenderedCount + KOCCA_PAGE_SIZE);
       const frag = document.createDocumentFragment();
 
-      nextBatch.forEach(item => {
+      nextBatch.forEach((item, batchIdx) => {
         const card = document.createElement('div');
         card.className = 'card sl-card';
         card.style.cursor = 'pointer';
+        card.style.setProperty('--card-ratio', MASONRY_RATIOS[(koccaRenderedCount + batchIdx) % MASONRY_RATIOS.length]);
         card.onclick = (e) => {
           if (e.target.closest('button')) return;
           openCsvSceneDetail(item.id);
@@ -6208,6 +6272,7 @@
 
       grid.appendChild(frag);
       koccaRenderedCount += nextBatch.length;
+      layoutMasonryGrid(grid);
 
       const remaining = koccaFilteredMatches.length - koccaRenderedCount;
       if (loadMoreWrap && loadMoreBtn) {
@@ -6562,6 +6627,65 @@
       });
     }
 
+    const MASONRY_RATIOS = ['4 / 5', '1 / 1', '4 / 3', '3 / 4', '16 / 10', '5 / 6'];
+
+    function layoutMasonryGrid(container) {
+      if (!container) return;
+      const cards = Array.from(container.children).filter(
+        el => el.classList.contains('sl-card') && el.style.display !== 'none'
+      );
+      if (cards.length === 0) {
+        container.style.height = '0px';
+        return;
+      }
+
+      const style = window.getComputedStyle(container);
+      const padLeft = parseFloat(style.paddingLeft) || 0;
+      const padRight = parseFloat(style.paddingRight) || 0;
+      const totalWidth = container.clientWidth;
+      if (totalWidth <= 0) return;
+
+      const innerWidth = totalWidth - padLeft - padRight;
+      let cols = 2;
+      if (totalWidth >= 1060) cols = 4;
+      else if (totalWidth >= 720) cols = 3;
+
+      const gap = totalWidth < 640 ? 12 : 16;
+      const colWidth = Math.floor((innerWidth - gap * (cols - 1)) / cols);
+      const colHeights = new Array(cols).fill(0);
+
+      cards.forEach(card => {
+        card.style.position = 'absolute';
+        card.style.width = colWidth + 'px';
+      });
+
+      cards.forEach(card => {
+        let minCol = 0;
+        for (let i = 1; i < cols; i++) {
+          if (colHeights[i] < colHeights[minCol]) minCol = i;
+        }
+        const left = padLeft + minCol * (colWidth + gap);
+        const top = colHeights[minCol];
+        card.style.left = left + 'px';
+        card.style.top = top + 'px';
+        colHeights[minCol] = top + card.offsetHeight + gap;
+      });
+
+      const maxHeight = Math.max(...colHeights, 0);
+      container.style.height = Math.max(0, maxHeight - gap) + 'px';
+    }
+
+    function relayoutAllExploreMasonry() {
+      layoutMasonryGrid(document.getElementById('explore-cards-list'));
+      layoutMasonryGrid(document.getElementById('kocca-explore-grid'));
+    }
+
+    let masonryResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(masonryResizeTimer);
+      masonryResizeTimer = setTimeout(relayoutAllExploreMasonry, 80);
+    });
+
     function initExploreCardDetails() {
       loadScrapedScenesFromStorage();
       const cards = document.querySelectorAll('#explore-cards-list .explore-item');
@@ -6601,9 +6725,10 @@
 
         card.className = 'card explore-item sl-card';
         card.style.cursor = 'pointer';
+        card.style.setProperty('--card-ratio', MASONRY_RATIOS[idx % MASONRY_RATIOS.length]);
         card.innerHTML = `
           <div class="sl-card-media">
-            <img src="${escapeHtml(img)}" alt="${escapeHtml(imgAlt)}" />
+            <img src="${escapeHtml(img)}" alt="${escapeHtml(imgAlt)}" onload="relayoutAllExploreMasonry()" />
           </div>
           <div class="sl-card-body">
             <div class="sl-card-title">${escapeHtml(work)}</div>
@@ -6659,6 +6784,7 @@
           }
         };
       });
+      requestAnimationFrame(() => layoutMasonryGrid(document.getElementById('explore-cards-list')));
     }
 
     function openArchiveCardDetail(card) {
