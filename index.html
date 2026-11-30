@@ -1449,6 +1449,87 @@
       color: var(--accent);
     }
 
+    /* FruitsFamily-style Spotlight Collection Carousel */
+    .collections-strip {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 10px 20px 16px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .collections-strip::-webkit-scrollbar {
+      display: none;
+    }
+    .col-spotlight {
+      width: min(82vw, 340px);
+      height: 256px;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .col-spotlight:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+    }
+    .col-spotlight img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .col-spotlight:hover img {
+      transform: scale(1.03);
+    }
+    .col-spotlight-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10, 12, 18, 0.88) 0%, rgba(10, 12, 18, 0.26) 52%, rgba(10, 12, 18, 0.06) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 20px;
+    }
+    .col-spotlight-count {
+      align-self: flex-end;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .col-spotlight-eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 4px;
+    }
+    .col-spotlight-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+    .col-spotlight-desc {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* FruitsFamily-style Variable Height Masonry Grid */
     .masonry-grid {
       position: relative;
@@ -3748,32 +3829,38 @@
             <button type="button" onclick="openCreateCollectionModal()"
               style="background:transparent; border:none; padding:4px 8px; font-size:11px; font-weight:700; color:var(--accent); cursor:pointer;">+ 새 컬렉션</button>
           </div>
-          <div class="collections-strip" id="collections-strip" style="display:flex; gap:12px; overflow-x:auto; padding:10px 20px;">
-            <div class="col-thumb" onclick="openCollectionDetailModal('도깨비 · 영진해변', '도깨비', '공유 · 김고은')"
-              style="width:148px; height:92px; border-radius:14px; position:relative; overflow:hidden; border:1.5px solid var(--border); cursor:pointer; flex-shrink:0;">
-              <img src="assets/drama-stills/goblin-beach.png" style="width:100%; height:100%; object-fit:cover;" />
-              <div
-                style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,18,36,0.82), rgba(12,18,36,0.18)); display:flex; flex-direction:column; justify-content:flex-end; padding:10px;">
-                <div style="font-size:11px; font-weight:700; color:#FFF;">도깨비 · 영진해변</div>
-                <div style="font-size:10px; color:#E3DDD4;">공유 · 김고은 · 4장면</div>
+          <div class="collections-strip" id="collections-strip">
+            <div class="col-thumb col-spotlight" onclick="openCollectionDetailModal('도깨비 · 영진해변', '도깨비', '공유 · 김고은의 겨울 바다와 메밀밭 명장면')">
+              <img src="assets/drama-stills/goblin-beach.png" alt="도깨비 영진해변 컬렉션" />
+              <div class="col-spotlight-overlay">
+                <span class="col-spotlight-count">1 / 3 · 4장면</span>
+                <div>
+                  <div class="col-spotlight-eyebrow">Scene Spotlight · 공유 · 김고은</div>
+                  <div class="col-spotlight-title">도깨비 · 영진해변</div>
+                  <div class="col-spotlight-desc">눈 내리는 밤하늘과 파도가 기억나는 시그니처 장면</div>
+                </div>
               </div>
             </div>
-            <div class="col-thumb" onclick="openCollectionDetailModal('나의 해방일지 · 성환역', '나의 해방일지', '김지원 · 손석구')"
-              style="width:148px; height:92px; border-radius:14px; position:relative; overflow:hidden; border:1.5px solid var(--border); cursor:pointer; flex-shrink:0;">
-              <img src="assets/drama-stills/liberation-bridge.png" style="width:100%; height:100%; object-fit:cover;" />
-              <div
-                style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,18,36,0.82), rgba(12,18,36,0.18)); display:flex; flex-direction:column; justify-content:flex-end; padding:10px;">
-                <div style="font-size:11px; font-weight:700; color:#FFF;">나의 해방일지 · 성환역</div>
-                <div style="font-size:10px; color:#E3DDD4;">김지원 · 손석구 · 4장면</div>
+            <div class="col-thumb col-spotlight" onclick="openCollectionDetailModal('나의 해방일지 · 성환역', '나의 해방일지', '김지원 · 손석구의 담담한 해방 기록')">
+              <img src="assets/drama-stills/liberation-bridge.png" alt="나의 해방일지 성환역 컬렉션" />
+              <div class="col-spotlight-overlay">
+                <span class="col-spotlight-count">2 / 3 · 4장면</span>
+                <div>
+                  <div class="col-spotlight-eyebrow">Scene Spotlight · 김지원 · 손석구</div>
+                  <div class="col-spotlight-title">나의 해방일지 · 성환역</div>
+                  <div class="col-spotlight-desc">산포에서 서울로 이어지는 담백한 여운의 순간들</div>
+                </div>
               </div>
             </div>
-            <div class="col-thumb" onclick="openCollectionDetailModal('사랑의 불시착 · 설산', '사랑의 불시착', '현빈 · 손예진')"
-              style="width:148px; height:92px; border-radius:14px; position:relative; overflow:hidden; border:1.5px solid var(--border); cursor:pointer; flex-shrink:0;">
-              <img src="assets/drama-stills/cloy-alps.png" style="width:100%; height:100%; object-fit:cover;" />
-              <div
-                style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,18,36,0.82), rgba(12,18,36,0.18)); display:flex; flex-direction:column; justify-content:flex-end; padding:10px;">
-                <div style="font-size:11px; font-weight:700; color:#FFF;">사랑의 불시착 · 설산</div>
-                <div style="font-size:10px; color:#E3DDD4;">현빈 · 손예진 · 4장면</div>
+            <div class="col-thumb col-spotlight" onclick="openCollectionDetailModal('사랑의 불시착 · 설산', '사랑의 불시착', '현빈 · 손예진의 애틋한 재회와 약속')">
+              <img src="assets/drama-stills/cloy-alps.png" alt="사랑의 불시착 설산 컬렉션" />
+              <div class="col-spotlight-overlay">
+                <span class="col-spotlight-count">3 / 3 · 4장면</span>
+                <div>
+                  <div class="col-spotlight-eyebrow">Scene Spotlight · 현빈 · 손예진</div>
+                  <div class="col-spotlight-title">사랑의 불시착 · 설산</div>
+                  <div class="col-spotlight-desc">바람을 타고 닿은 운명적인 순간의 기록</div>
+                </div>
               </div>
             </div>
           </div>
@@ -6627,7 +6714,7 @@
       });
     }
 
-    const MASONRY_RATIOS = ['4 / 5', '1 / 1', '4 / 3', '3 / 4', '16 / 10', '5 / 6'];
+    const MASONRY_RATIOS = ['3 / 4', '4 / 5', '5 / 6', '1 / 1', '4 / 5', '3 / 4'];
 
     function layoutMasonryGrid(container) {
       if (!container) return;
@@ -6650,7 +6737,7 @@
       if (totalWidth >= 1060) cols = 4;
       else if (totalWidth >= 720) cols = 3;
 
-      const gap = totalWidth < 640 ? 12 : 16;
+      const gap = totalWidth < 640 ? 10 : 14;
       const colWidth = Math.floor((innerWidth - gap * (cols - 1)) / cols);
       const colHeights = new Array(cols).fill(0);
 
@@ -8275,18 +8362,23 @@
       renderCustomCollections();
     }
 
+    let activeCollectionContext = null;
+
     function renderCustomCollections() {
       const strip = document.getElementById('collections-strip');
       if (!strip) return;
       strip.querySelectorAll('[data-custom-col="true"]').forEach(el => el.remove());
 
       const html = customCollectionsStore.map((col, idx) => `
-        <div class="col-thumb" data-custom-col="true" onclick="openCustomCollectionDetail(${idx})"
-          style="width:148px; height:92px; border-radius:14px; position:relative; overflow:hidden; border:1.5px solid var(--border); cursor:pointer; flex-shrink:0;">
-          <img src="${escapeHtml(col.cover || 'assets/drama-stills/goblin-night.png')}" style="width:100%; height:100%; object-fit:cover;" />
-          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,18,36,0.82), rgba(12,18,36,0.18)); display:flex; flex-direction:column; justify-content:flex-end; padding:10px;">
-            <div style="font-size:11px; font-weight:700; color:#FFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(col.title)}</div>
-            <div style="font-size:10px; color:#E3DDD4;">${escapeHtml(col.desc || '나만의 컬렉션')} · ${col.items.length}장면</div>
+        <div class="col-thumb col-spotlight" data-custom-col="true" onclick="openCustomCollectionDetail(${idx})">
+          <img src="${escapeHtml(col.cover || 'assets/drama-stills/goblin-night.png')}" alt="${escapeHtml(col.title)}" />
+          <div class="col-spotlight-overlay">
+            <span class="col-spotlight-count">${col.items.length}장면</span>
+            <div>
+              <div class="col-spotlight-eyebrow">My Collection</div>
+              <div class="col-spotlight-title">${escapeHtml(col.title)}</div>
+              <div class="col-spotlight-desc">${escapeHtml(col.desc || '내가 직접 큐레이션한 명장면 컬렉션')}</div>
+            </div>
           </div>
         </div>
       `).join('');
@@ -8296,22 +8388,74 @@
     function openCollectionDetailModal(colTitle, workKeyword, subtitle) {
       const cards = Array.from(document.querySelectorAll('#archive-cards-list .archive-item'));
       const matched = cards.filter(c => (c.dataset.work || '').includes(workKeyword));
-      renderCollectionDetailItems(colTitle, subtitle || `${workKeyword} 관련 장면 ${matched.length}개`, matched.map(c => ({
-        work: c.dataset.work || '',
-        quote: c.dataset.quote || '',
-        still: c.dataset.still || '',
-        ott: c.dataset.ott || 'TVING',
-        ep: c.dataset.ep || '',
-        person: c.dataset.person || '',
-        desc: c.dataset.desc || '',
-        place: c.dataset.place || ''
-      })));
+      activeCollectionContext = {
+        type: 'preset',
+        title: colTitle,
+        subtitle: subtitle || `${workKeyword} 관련 장면 ${matched.length}개`,
+        items: matched.map(c => ({
+          work: c.dataset.work || '',
+          quote: c.dataset.quote || '',
+          still: c.dataset.still || '',
+          ott: c.dataset.ott || 'TVING',
+          ep: c.dataset.ep || '',
+          person: c.dataset.person || '',
+          desc: c.dataset.desc || '',
+          place: c.dataset.place || ''
+        }))
+      };
+      renderCollectionDetailItems(activeCollectionContext.title, activeCollectionContext.subtitle, activeCollectionContext.items);
     }
 
     function openCustomCollectionDetail(idx) {
       const col = customCollectionsStore[idx];
       if (!col) return;
-      renderCollectionDetailItems(col.title, col.desc || `${col.items.length}개의 장면`, col.items);
+      activeCollectionContext = {
+        type: 'custom',
+        customIdx: idx,
+        title: col.title,
+        subtitle: col.desc || `${col.items.length}개의 장면`,
+        items: col.items
+      };
+      renderCollectionDetailItems(activeCollectionContext.title, activeCollectionContext.subtitle, activeCollectionContext.items);
+    }
+
+    function openCollectionItemDetail(itemIdx) {
+      if (!activeCollectionContext || !activeCollectionContext.items[itemIdx]) return;
+      const item = activeCollectionContext.items[itemIdx];
+      const placePart = item.place || '';
+      const coordEntry = Object.entries(CURATED_PLACE_COORDS).find(([k]) => placePart.includes(k))?.[1]
+        || { lat: 37.5539, lng: 126.9798, address: placePart ? `${placePart} 일대` : '작품 공식 촬영지 정보' };
+      openSceneDetailModal({
+        title: item.work,
+        mediaBadge: item.ott || 'TVING',
+        epBadge: item.ep || '',
+        stillUrl: item.still || '',
+        quote: item.quote || '',
+        desc: item.desc || '컬렉션에 담긴 명장면입니다.',
+        cast: item.person || '',
+        placeName: placePart || `${item.work} 주요 촬영지`,
+        address: coordEntry.address,
+        lat: coordEntry.lat,
+        lng: coordEntry.lng,
+        wardrobe: CURATED_WARDROBE_MAP[item.work] || ''
+      });
+    }
+
+    function removeCollectionItem(itemIdx) {
+      if (!activeCollectionContext) return;
+      activeCollectionContext.items.splice(itemIdx, 1);
+      if (activeCollectionContext.type === 'custom') {
+        try {
+          localStorage.setItem(COLLECTIONS_STORAGE_KEY, JSON.stringify(customCollectionsStore));
+        } catch (_) {}
+        renderCustomCollections();
+      }
+      renderCollectionDetailItems(
+        activeCollectionContext.title,
+        `${activeCollectionContext.items.length}개의 장면`,
+        activeCollectionContext.items
+      );
+      triggerToast('컬렉션에서 장면을 제거했습니다.');
     }
 
     function renderCollectionDetailItems(title, subtitle, items) {
@@ -8326,16 +8470,29 @@
         listEl.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted); font-size:13px;">이 컬렉션에 담긴 장면이 없습니다.</div>';
       } else {
         listEl.innerHTML = items.map((item, i) => `
-          <div style="display:flex; gap:12px; align-items:center; padding:10px; border:1px solid var(--border); border-radius:14px; background:var(--bg-subtle);">
-            <img src="${escapeHtml(item.still || 'assets/drama-stills/goblin-night.png')}" style="width:76px; height:58px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
-            <div style="flex:1; min-width:0;">
-              <div style="font-size:13px; font-weight:800; color:var(--text-primary); margin-bottom:2px;">${escapeHtml(item.work)}</div>
-              <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">"${escapeHtml(item.quote)}"</div>
+          <div style="display:flex; flex-direction:column; gap:10px; padding:12px; border:1px solid var(--border); border-radius:16px; background:var(--bg-subtle);">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <img src="${escapeHtml(item.still || 'assets/drama-stills/goblin-night.png')}" style="width:84px; height:64px; border-radius:10px; object-fit:cover; flex-shrink:0; cursor:pointer;" onclick="openCollectionItemDetail(${i})" />
+              <div style="flex:1; min-width:0; cursor:pointer;" onclick="openCollectionItemDetail(${i})">
+                <div style="font-size:14px; font-weight:800; color:var(--text-primary); margin-bottom:3px;">${escapeHtml(item.work)}</div>
+                <div style="font-size:12px; color:var(--text-secondary); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">"${escapeHtml(item.quote)}"</div>
+              </div>
             </div>
-            <button type="button" class="sl-btn-ott" style="padding:6px 10px; font-size:11px; flex-shrink:0;"
-              onclick="openOttPlayback('${escapeHtml(item.ott || 'TVING')}', '${escapeHtml(item.work).replace(/'/g, "\\'")}', '${escapeHtml(item.ep || '')}')">
-              <i class="fa-solid fa-play"></i> 보기
-            </button>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--border-light); padding-top:8px;">
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="sl-btn-detail" style="padding:5px 10px; font-size:11px;" onclick="openCollectionItemDetail(${i})">
+                  <i class="fa-solid fa-circle-info"></i> 상세 정보
+                </button>
+                <button type="button" class="sl-btn-ott" style="padding:5px 11px; font-size:11px;"
+                  onclick="openOttPlayback('${escapeHtml(item.ott || 'TVING')}', '${escapeHtml(item.work).replace(/'/g, "\\'")}', '${escapeHtml(item.ep || '')}')">
+                  <i class="fa-solid fa-play"></i> ${escapeHtml(item.ott || 'TVING')} 보기
+                </button>
+              </div>
+              <button type="button" onclick="removeCollectionItem(${i})" title="컬렉션에서 제거"
+                style="background:transparent; border:none; padding:4px 6px; font-size:12px; color:var(--error); cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                <i class="fa-regular fa-trash-can"></i> 제거
+              </button>
+            </div>
           </div>
         `).join('');
       }
