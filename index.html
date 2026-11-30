@@ -1475,18 +1475,135 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .col-spotlight:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
     }
     .col-spotlight img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.35s ease;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .col-spotlight:hover img {
-      transform: scale(1.03);
+      transform: scale(1.07);
+    }
+
+    /* Scene Spotlight Card (씬 렌즈 · 씬 아카이브 통일) */
+    .sl-spotlight-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: #111622;
+      aspect-ratio: var(--card-ratio, 4 / 5);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, left 0.18s ease, top 0.18s ease;
+    }
+    .sl-spotlight-card:hover {
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+      z-index: 4;
+    }
+    .sl-spotlight-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sl-spotlight-card:hover img {
+      transform: scale(1.07);
+    }
+    .sl-spotlight-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10, 12, 18, 0.9) 0%, rgba(10, 12, 18, 0.32) 48%, rgba(10, 12, 18, 0.04) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px;
+    }
+    .sl-spotlight-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sl-spotlight-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .sl-spotlight-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sl-spotlight-title {
+      font-size: 20px;
+      font-weight: 800;
+      font-style: normal;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sl-spotlight-quote {
+      font-size: 12px;
+      font-weight: 400;
+      font-style: normal;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sl-spotlight-bookmark {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      font-size: 20px;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .sl-spotlight-bookmark:hover {
+      transform: scale(1.12);
+    }
+    .sl-spotlight-bookmark.is-saved {
+      color: var(--accent);
+    }
+    @media (max-width: 639px) {
+      .sl-spotlight-card {
+        border-radius: 18px;
+      }
+      .sl-spotlight-overlay {
+        padding: 13px;
+      }
+      .sl-spotlight-title {
+        font-size: 15.5px;
+      }
+      .sl-spotlight-quote {
+        font-size: 11px;
+      }
+      .sl-spotlight-bookmark {
+        font-size: 17px;
+      }
     }
     .col-spotlight-overlay {
       position: absolute;
@@ -5130,6 +5247,9 @@
           </div>
 
           <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="button" class="sl-btn-ott" id="sdm-ott-btn" style="flex:1; justify-content:center; padding:10px 16px;" onclick="openOttFromSceneDetail()">
+              <i class="fa-solid fa-play"></i> OTT 보러가기
+            </button>
             <button class="sl-btn-detail" style="flex:1; justify-content:center; padding:10px 16px;" onclick="closeModal('scene-detail-modal')">닫기</button>
           </div>
         </div>
@@ -6309,46 +6429,30 @@
 
       nextBatch.forEach((item, batchIdx) => {
         const card = document.createElement('div');
-        card.className = 'card sl-card';
-        card.style.cursor = 'pointer';
+        card.className = 'card sl-spotlight-card';
         card.style.setProperty('--card-ratio', MASONRY_RATIOS[(koccaRenderedCount + batchIdx) % MASONRY_RATIOS.length]);
         card.onclick = (e) => {
           if (e.target.closest('button')) return;
           openCsvSceneDetail(item.id);
         };
-        const shortDesc = item.desc ? (item.desc.length > 90 ? item.desc.slice(0, 90) + '...' : item.desc) : '한국문화정보원 등록 공식 영상 촬영지입니다.';
+        const shortDesc = item.desc ? (item.desc.length > 75 ? item.desc.slice(0, 75) + '...' : item.desc) : '한국문화정보원 등록 공식 영상 촬영지입니다.';
         const sceneKey = `csv-${item.id}`;
         const saved = isSceneBookmarked(sceneKey);
-        const tags = [
-          `#${(item.title || '').replace(/\s+/g, '')}`,
-          item.placeName ? `#${item.placeName.replace(/\s+/g, '')}` : '',
-          `#${mediaTypeLabel(item.mediaType)}`
-        ].filter(Boolean).slice(0, 4);
+        const eyebrow = [mediaTypeLabel(item.mediaType), item.placeName].filter(Boolean).join(' · ');
 
         card.innerHTML = `
-          <div class="sl-card-media" style="display:flex; align-items:center; justify-content:center;">
-            <div style="text-align:center; color:var(--text-muted); padding:16px;">
-              <i class="fa-solid fa-clapperboard" style="font-size:28px; color:var(--accent); margin-bottom:6px; display:block;"></i>
-              <span style="font-size:12px; font-weight:600;">${escapeHtml(item.placeName || '촬영지 정보')}</span>
-            </div>
+          <div style="width:100%; height:100%; background:linear-gradient(145deg, #1E2538 0%, #2C2420 100%); display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-clapperboard" style="font-size:42px; color:rgba(233,139,38,0.28);"></i>
           </div>
-          <div class="sl-card-body">
-            <div class="sl-card-title">${escapeHtml(item.title)}</div>
-            <div class="sl-card-quote">${escapeHtml(shortDesc)}</div>
-            <div class="sl-card-tags">
-              ${tags.map(t => `<span class="sl-tag-pill">${escapeHtml(t)}</span>`).join('')}
-            </div>
-            <div class="sl-card-actions">
-              <div class="sl-card-btn-group">
-                <button type="button" class="sl-btn-detail" onclick="openCsvSceneDetail(${item.id})">
-                  <i class="fa-solid fa-circle-info"></i> 상세 정보
-                </button>
-                <button type="button" class="sl-btn-ott" onclick="openCsvSceneDetail(${item.id})">
-                  <i class="fa-solid fa-location-dot"></i> 촬영지 보기
-                </button>
+          <div class="sl-spotlight-overlay">
+            <div class="sl-spotlight-bottom">
+              <div class="sl-spotlight-text">
+                <div class="sl-spotlight-eyebrow">${escapeHtml(eyebrow)}</div>
+                <div class="sl-spotlight-title">${escapeHtml(item.title)}</div>
+                <div class="sl-spotlight-quote">${escapeHtml(shortDesc)}</div>
               </div>
-              <button type="button" class="sl-bookmark-btn ${saved ? 'is-saved' : ''}" data-bookmark-key="${escapeHtml(sceneKey)}"
-                onclick="toggleCsvBookmark(${item.id}, this)" aria-label="스크랩 저장">
+              <button type="button" class="sl-spotlight-bookmark ${saved ? 'is-saved' : ''}" data-bookmark-key="${escapeHtml(sceneKey)}"
+                onclick="event.stopPropagation(); toggleCsvBookmark(${item.id}, this)" aria-label="스크랩 저장">
                 <i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
               </button>
             </div>
@@ -6415,9 +6519,22 @@
       if (mapBtn) {
         mapBtn.style.display = (detail.lat && detail.lng) ? 'inline-flex' : 'none';
       }
+      const ottBtn = document.getElementById('sdm-ott-btn');
+      if (ottBtn) {
+        const label = detail.mediaBadge && (detail.mediaBadge.includes('TVING') || detail.mediaBadge.includes('Wavve'))
+          ? `${detail.mediaBadge} 보러가기`
+          : 'OTT 보러가기';
+        ottBtn.innerHTML = `<i class="fa-solid fa-play"></i> ${escapeHtml(label)}`;
+      }
 
       restoreSceneAiPanel(detail);
       document.getElementById('scene-detail-modal').classList.add('active');
+    }
+
+    function openOttFromSceneDetail() {
+      const d = currentSceneDetailTarget;
+      if (!d) return;
+      openOttPlayback(d.mediaBadge || 'TVING', d.title || '', d.epBadge || '');
     }
 
     const AI_SCENE_CACHE_KEY = 'scenein_ai_scene_cache';
@@ -6719,7 +6836,7 @@
     function layoutMasonryGrid(container) {
       if (!container) return;
       const cards = Array.from(container.children).filter(
-        el => el.classList.contains('sl-card') && el.style.display !== 'none'
+        el => (el.classList.contains('sl-card') || el.classList.contains('sl-spotlight-card')) && el.style.display !== 'none'
       );
       if (cards.length === 0) {
         container.style.height = '0px';
@@ -6809,48 +6926,30 @@
         const epParts = ep.split(' ');
         const epNum = epParts[0] || '';
         const tm = epParts[1] || '';
+        const eyebrow = [ott, placePart || person.split(' ')[0]].filter(Boolean).join(' · ');
 
-        card.className = 'card explore-item sl-card';
-        card.style.cursor = 'pointer';
+        card.className = 'card explore-item sl-spotlight-card';
         card.style.setProperty('--card-ratio', MASONRY_RATIOS[idx % MASONRY_RATIOS.length]);
         card.innerHTML = `
-          <div class="sl-card-media">
-            <img src="${escapeHtml(img)}" alt="${escapeHtml(imgAlt)}" onload="relayoutAllExploreMasonry()" />
-          </div>
-          <div class="sl-card-body">
-            <div class="sl-card-title">${escapeHtml(work)}</div>
-            <div class="sl-card-quote">"${escapeHtml(quote)}"</div>
-            <div class="sl-card-tags">
-              ${tags.map(t => `<span class="sl-tag-pill">${escapeHtml(t)}</span>`).join('')}
-            </div>
-            <div class="sl-card-actions">
-              <div class="sl-card-btn-group">
-                <button type="button" class="sl-btn-detail" data-action="detail">
-                  <i class="fa-solid fa-circle-info"></i> 상세 정보
-                </button>
-                <button type="button" class="sl-btn-ott" data-action="ott">
-                  <i class="fa-solid fa-play"></i> ${escapeHtml(ott)} 바로보기
-                </button>
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(imgAlt)}" onload="relayoutAllExploreMasonry()" />
+          <div class="sl-spotlight-overlay">
+            <div class="sl-spotlight-bottom">
+              <div class="sl-spotlight-text">
+                <div class="sl-spotlight-eyebrow">${escapeHtml(eyebrow)}</div>
+                <div class="sl-spotlight-title">${escapeHtml(work)}</div>
+                <div class="sl-spotlight-quote">"${escapeHtml(quote)}"</div>
               </div>
-              <button type="button" class="sl-bookmark-btn ${saved ? 'is-saved' : ''}" data-action="bookmark" data-bookmark-key="${escapeHtml(sceneKey)}" aria-label="스크랩 저장">
+              <button type="button" class="sl-spotlight-bookmark ${saved ? 'is-saved' : ''}" data-action="bookmark" data-bookmark-key="${escapeHtml(sceneKey)}" aria-label="스크랩 저장">
                 <i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
               </button>
             </div>
           </div>
         `;
 
-            card.onclick = (e) => {
+        card.onclick = (e) => {
           const btn = e.target.closest('button');
-          if (!btn) {
-            openExploreCardDetail(card);
-            return;
-          }
-          const action = btn.dataset.action;
-          if (action === 'detail') {
-            openExploreCardDetail(card);
-          } else if (action === 'ott') {
-            openOttPlayback(ott, work, ep);
-          } else if (action === 'bookmark') {
+          if (btn && btn.dataset.action === 'bookmark') {
+            e.stopPropagation();
             const coordEntry = Object.entries(CURATED_PLACE_COORDS).find(([k]) => (placePart || '').includes(k))?.[1] || {};
             toggleSceneBookmark({
               key: sceneKey,
@@ -6868,7 +6967,9 @@
               desc,
               ott
             }, btn);
+            return;
           }
+          openExploreCardDetail(card);
         };
       });
       requestAnimationFrame(() => layoutMasonryGrid(document.getElementById('explore-cards-list')));
@@ -6963,44 +7064,35 @@
           placePart ? `#${placePart.split(',')[0].trim().replace(/\s+/g, '')}` : ''
         ].filter(Boolean).slice(0, 4);
 
+        const eyebrow = [ott, placePart || person.split('·')[0].trim()].filter(Boolean).join(' · ');
         const rightActionsHtml = isScraped
-          ? `<div style="display:flex; align-items:center; gap:10px;">
-               <button type="button" class="sl-bookmark-btn is-saved" data-action="unscrap" title="스크랩 해제" aria-label="스크랩 해제">
+          ? `<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+               <button type="button" class="sl-spotlight-bookmark is-saved" data-action="unscrap" title="스크랩 해제" aria-label="스크랩 해제">
                  <i class="fa-solid fa-bookmark"></i>
                </button>
-               <button type="button" style="background:transparent; border:none; padding:4px; cursor:pointer; font-size:16px; color:var(--error);" data-action="delete" title="삭제" aria-label="삭제">
+               <button type="button" style="background:transparent; border:none; padding:4px; cursor:pointer; font-size:15px; color:rgba(255,255,255,0.85);" data-action="delete" title="삭제" aria-label="삭제">
                  <i class="fa-regular fa-trash-can"></i>
                </button>
              </div>`
-          : `<div style="display:flex; align-items:center; gap:10px;">
-               <button type="button" style="background:transparent; border:none; padding:4px; cursor:pointer; font-size:16px; color:var(--accent);" data-action="share" title="공유" aria-label="공유">
-                 <i class="fa-solid fa-share-nodes"></i>
+          : `<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+               <button type="button" class="sl-spotlight-bookmark is-saved" data-action="save-view" title="저장됨" aria-label="저장됨">
+                 <i class="fa-solid fa-bookmark"></i>
                </button>
-               <button type="button" style="background:transparent; border:none; padding:4px; cursor:pointer; font-size:16px; color:var(--error);" data-action="delete" title="삭제" aria-label="삭제">
+               <button type="button" style="background:transparent; border:none; padding:4px; cursor:pointer; font-size:15px; color:rgba(255,255,255,0.85);" data-action="delete" title="삭제" aria-label="삭제">
                  <i class="fa-regular fa-trash-can"></i>
                </button>
              </div>`;
 
-        card.className = `card ${isScraped ? 'scraped-item' : 'archive-item'} sl-card`;
-        card.style.cursor = 'pointer';
+        card.className = `card ${isScraped ? 'scraped-item' : 'archive-item'} sl-spotlight-card`;
+        card.style.setProperty('--card-ratio', '4 / 3');
         card.innerHTML = `
-          <div class="sl-card-media">
-            <img src="${escapeHtml(img)}" alt="${escapeHtml(work)}" />
-          </div>
-          <div class="sl-card-body">
-            <div class="sl-card-title">${escapeHtml(work)}</div>
-            <div class="sl-card-quote">"${escapeHtml(quote)}"</div>
-            <div class="sl-card-tags">
-              ${tags.map(t => `<span class="sl-tag-pill">${escapeHtml(t)}</span>`).join('')}
-            </div>
-            <div class="sl-card-actions">
-              <div class="sl-card-btn-group">
-                <button type="button" class="sl-btn-detail" data-action="detail">
-                  <i class="fa-solid fa-circle-info"></i> 상세 정보
-                </button>
-                <button type="button" class="sl-btn-ott" data-action="ott">
-                  <i class="fa-solid fa-play"></i> ${escapeHtml(ott)} 바로보기
-                </button>
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(work)}" />
+          <div class="sl-spotlight-overlay">
+            <div class="sl-spotlight-bottom">
+              <div class="sl-spotlight-text">
+                <div class="sl-spotlight-eyebrow">${escapeHtml(eyebrow)}</div>
+                <div class="sl-spotlight-title">${escapeHtml(work)}</div>
+                <div class="sl-spotlight-quote">"${escapeHtml(quote)}"</div>
               </div>
               ${rightActionsHtml}
             </div>
@@ -7014,15 +7106,12 @@
             return;
           }
           const action = btn.dataset.action;
-          if (action === 'detail') {
-            openArchiveCardDetail(card);
-          } else if (action === 'ott') {
-            openOttPlayback(ott, work, epText);
-          } else if (action === 'share') {
-            openShareModal(work, quote);
-          } else if (action === 'delete' || action === 'unscrap') {
+          if (action === 'delete' || action === 'unscrap') {
+            e.stopPropagation();
             card.remove();
             triggerToast(isScraped ? '스크랩이 삭제되었습니다.' : '장면이 씬 아카이브에서 삭제되었습니다.');
+          } else {
+            openArchiveCardDetail(card);
           }
         };
       };
@@ -7254,45 +7343,26 @@
       scrapedList.querySelectorAll('[data-dynamic-scrap="true"]').forEach(el => el.remove());
 
       const html = scrapedScenesStore.map(s => {
-        const tags = [
-          `#${(s.work || '').replace(/\s+/g, '')}`,
-          s.emotion ? `#${s.emotion.replace(/\s+/g, '')}` : '',
-          s.placeName ? `#${s.placeName.split('·')[0].trim().replace(/\s+/g, '')}` : ''
-        ].filter(Boolean).slice(0, 4);
-        const ottLabel = s.ott && s.ott !== '공공DB' ? `${s.ott} 바로보기` : 'OTT에서 보기';
+        const eyebrow = [s.ott || 'TVING', s.placeName || s.ep].filter(Boolean).join(' · ');
         return `
-        <div class="card scraped-item sl-card" data-dynamic-scrap="true" data-emotion="${escapeHtml(s.emotion || '')}" style="animation: slideUp 0.25s ease-out; cursor:pointer;"
+        <div class="card scraped-item sl-spotlight-card" data-dynamic-scrap="true" data-emotion="${escapeHtml(s.emotion || '')}" style="animation: slideUp 0.25s ease-out; --card-ratio: 4 / 3;"
           onclick="if(!event.target.closest('button')) openScrapedSceneDetail('${escapeHtml(s.key)}')">
-          ${s.stillUrl ? `
-          <div class="sl-card-media">
-            <img src="${escapeHtml(s.stillUrl)}" alt="${escapeHtml(s.work)}" />
-          </div>` : `
-          <div class="sl-card-media" style="display:flex; align-items:center; justify-content:center;">
-            <div style="text-align:center; color:var(--text-muted); padding:16px;">
-              <i class="fa-solid fa-clapperboard" style="font-size:28px; color:var(--accent); margin-bottom:6px; display:block;"></i>
-              <span style="font-size:12px; font-weight:600;">${escapeHtml(s.placeName || '촬영지 정보')}</span>
-            </div>
+          ${s.stillUrl ? `<img src="${escapeHtml(s.stillUrl)}" alt="${escapeHtml(s.work)}" />` : `
+          <div style="width:100%; height:100%; background:linear-gradient(145deg, #1E2538 0%, #2C2420 100%); display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-clapperboard" style="font-size:42px; color:rgba(233,139,38,0.28);"></i>
           </div>`}
-          <div class="sl-card-body">
-            <div class="sl-card-title">${escapeHtml(s.work)}</div>
-            <div class="sl-card-quote">"${escapeHtml(s.quote)}"</div>
-            <div class="sl-card-tags">
-              ${tags.map(t => `<span class="sl-tag-pill">${escapeHtml(t)}</span>`).join('')}
-            </div>
-            <div class="sl-card-actions">
-              <div class="sl-card-btn-group">
-                <button type="button" class="sl-btn-detail" onclick="openScrapedSceneDetail('${escapeHtml(s.key)}')">
-                  <i class="fa-solid fa-circle-info"></i> 상세 정보
-                </button>
-                <button type="button" class="sl-btn-ott" onclick="openOttPlayback('${escapeHtml(s.ott || 'TVING')}', '${escapeHtml(s.work).replace(/'/g, "\\'")}', '${escapeHtml((s.ep || '') + ' ' + (s.tm || ''))}')">
-                  <i class="fa-solid fa-play"></i> ${escapeHtml(ottLabel)}
-                </button>
+          <div class="sl-spotlight-overlay">
+            <div class="sl-spotlight-bottom">
+              <div class="sl-spotlight-text">
+                <div class="sl-spotlight-eyebrow">${escapeHtml(eyebrow)}</div>
+                <div class="sl-spotlight-title">${escapeHtml(s.work)}</div>
+                <div class="sl-spotlight-quote">"${escapeHtml(s.quote)}"</div>
               </div>
-              <div style="display:flex; align-items:center; gap:10px;">
-                <button type="button" class="sl-bookmark-btn is-saved" title="스크랩 해제" aria-label="스크랩 해제" onclick="removeScrapedByKey('${escapeHtml(s.key)}')">
+              <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                <button type="button" class="sl-spotlight-bookmark is-saved" title="스크랩 해제" aria-label="스크랩 해제" onclick="event.stopPropagation(); removeScrapedByKey('${escapeHtml(s.key)}')">
                   <i class="fa-solid fa-bookmark"></i>
                 </button>
-                <button type="button" style="background:transparent; border:none; padding:4px; cursor:pointer; font-size:16px; color:var(--error);" title="스크랩 삭제" aria-label="스크랩 삭제" onclick="removeScrapedByKey('${escapeHtml(s.key)}')">
+                <button type="button" style="background:transparent; border:none; padding:4px; cursor:pointer; font-size:15px; color:rgba(255,255,255,0.85);" title="스크랩 삭제" aria-label="스크랩 삭제" onclick="event.stopPropagation(); removeScrapedByKey('${escapeHtml(s.key)}')">
                   <i class="fa-regular fa-trash-can"></i>
                 </button>
               </div>
