@@ -1489,15 +1489,14 @@
       transform: scale(1.07);
     }
 
-    /* Scene Spotlight Card (씬 렌즈 · 씬 아카이브 통일) */
+    /* Scene Spotlight Card (씬 렌즈 · 씬 아카이브 통일 — 각 이미지 원본 비율 맞춤) */
     .sl-spotlight-card {
       position: relative;
       border-radius: 22px;
       overflow: hidden;
       padding: 0;
       border: 1px solid var(--border);
-      background: #111622;
-      aspect-ratio: var(--card-ratio, 4 / 5);
+      background: transparent;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
       cursor: pointer;
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, left 0.18s ease, top 0.18s ease;
@@ -1509,8 +1508,7 @@
     }
     .sl-spotlight-card img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
       display: block;
       transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -3993,7 +3991,7 @@
           </div>
 
           <!-- My Cards Responsive Grid -->
-          <div class="cards-responsive-grid" id="archive-cards-list">
+          <div class="masonry-grid" id="archive-cards-list">
             <!-- My Card 1 — 도깨비: 밤하늘 (goblin-night.png) -->
             <div class="card archive-item" data-emotion="여운 깊은">
               <div style="height:168px; border-radius:10px; overflow:hidden; position:relative; margin-bottom:12px;">
@@ -4239,7 +4237,7 @@
             <i class="fa-solid fa-circle-info" style="color:var(--accent);"></i> 씬 렌즈 탭의 익명 데이터베이스에서 스크랩하여 보관한 명장면
             목록입니다.
           </div>
-          <div class="cards-responsive-grid" id="scraped-cards-list">
+          <div class="masonry-grid" id="scraped-cards-list">
             <!-- Scraped Card 1 — 도깨비: 사랑해요 (goblin-scarf.png) -->
             <div class="card scraped-item" data-emotion="설레는">
               <div style="height:168px; border-radius:10px; overflow:hidden; position:relative; margin-bottom:12px;">
@@ -5320,7 +5318,7 @@
         target.classList.add('active');
       }
       if (element) element.classList.add('active');
-      if (tabId === 'explore' && typeof relayoutAllExploreMasonry === 'function') {
+      if ((tabId === 'explore' || tabId === 'archive') && typeof relayoutAllExploreMasonry === 'function') {
         requestAnimationFrame(relayoutAllExploreMasonry);
       }
       if (tabId === 'map') {
@@ -6882,6 +6880,8 @@
     function relayoutAllExploreMasonry() {
       layoutMasonryGrid(document.getElementById('explore-cards-list'));
       layoutMasonryGrid(document.getElementById('kocca-explore-grid'));
+      layoutMasonryGrid(document.getElementById('archive-cards-list'));
+      layoutMasonryGrid(document.getElementById('scraped-cards-list'));
     }
 
     let masonryResizeTimer = null;
@@ -6929,7 +6929,6 @@
         const eyebrow = [ott, placePart || person.split(' ')[0]].filter(Boolean).join(' · ');
 
         card.className = 'card explore-item sl-spotlight-card';
-        card.style.setProperty('--card-ratio', MASONRY_RATIOS[idx % MASONRY_RATIOS.length]);
         card.innerHTML = `
           <img src="${escapeHtml(img)}" alt="${escapeHtml(imgAlt)}" onload="relayoutAllExploreMasonry()" />
           <div class="sl-spotlight-overlay">
@@ -7084,9 +7083,8 @@
              </div>`;
 
         card.className = `card ${isScraped ? 'scraped-item' : 'archive-item'} sl-spotlight-card`;
-        card.style.setProperty('--card-ratio', '4 / 3');
         card.innerHTML = `
-          <img src="${escapeHtml(img)}" alt="${escapeHtml(work)}" />
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(work)}" onload="relayoutAllExploreMasonry()" />
           <div class="sl-spotlight-overlay">
             <div class="sl-spotlight-bottom">
               <div class="sl-spotlight-text">
@@ -7345,10 +7343,10 @@
       const html = scrapedScenesStore.map(s => {
         const eyebrow = [s.ott || 'TVING', s.placeName || s.ep].filter(Boolean).join(' · ');
         return `
-        <div class="card scraped-item sl-spotlight-card" data-dynamic-scrap="true" data-emotion="${escapeHtml(s.emotion || '')}" style="animation: slideUp 0.25s ease-out; --card-ratio: 4 / 3;"
+        <div class="card scraped-item sl-spotlight-card" data-dynamic-scrap="true" data-emotion="${escapeHtml(s.emotion || '')}" style="animation: slideUp 0.25s ease-out;"
           onclick="if(!event.target.closest('button')) openScrapedSceneDetail('${escapeHtml(s.key)}')">
-          ${s.stillUrl ? `<img src="${escapeHtml(s.stillUrl)}" alt="${escapeHtml(s.work)}" />` : `
-          <div style="width:100%; height:100%; background:linear-gradient(145deg, #1E2538 0%, #2C2420 100%); display:flex; align-items:center; justify-content:center;">
+          ${s.stillUrl ? `<img src="${escapeHtml(s.stillUrl)}" alt="${escapeHtml(s.work)}" onload="relayoutAllExploreMasonry()" />` : `
+          <div style="width:100%; aspect-ratio:4/3; background:linear-gradient(145deg, #1E2538 0%, #2C2420 100%); display:flex; align-items:center; justify-content:center;">
             <i class="fa-solid fa-clapperboard" style="font-size:42px; color:rgba(233,139,38,0.28);"></i>
           </div>`}
           <div class="sl-spotlight-overlay">
@@ -7375,6 +7373,7 @@
       if (html) {
         scrapedList.insertAdjacentHTML('afterbegin', html);
       }
+      requestAnimationFrame(relayoutAllExploreMasonry);
     }
 
     function scrapExploreScene(btn, work, quote, stillUrl, ep, tm, emotion, character) {
@@ -7399,6 +7398,7 @@
         document.getElementById('archive-section-scraped').style.display = 'block';
         document.getElementById('archive-header-subtitle').innerText = '탐색 DB에서 스크랩하여 모은 명장면';
       }
+      requestAnimationFrame(relayoutAllExploreMasonry);
     }
 
     function setArchiveFilter(emotion, el) {
@@ -7411,6 +7411,7 @@
           item.style.display = 'none';
         }
       });
+      requestAnimationFrame(relayoutAllExploreMasonry);
     }
 
     // ============================================================
